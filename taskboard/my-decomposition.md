@@ -50,43 +50,41 @@ python -c "import sqlite3; print([r[1] for r in sqlite3.connect('taskboard.db').
 `seed_demo.py` should report the Engineering and Marketing workspaces, and
 the column list should end with `workspace_id`.
 
-## Unit 2 — API & permission enforcement
+## Unit 2 — API & permission enforcement (extra credit)
 
-*Written for you, like Unit 1. Read it, then write Units 3 and 4 yourself.*
+*Extra credit: do Units 3 and 4 first. Lab 1 has a status code guide for
+this unit.*
 
-**Description:** Make every task endpoint respect workspaces and roles. In
-`app/routes.py`, every `/api/tasks` endpoint (list, create, edit, and a new
-`DELETE /api/tasks/<id>`) takes the workspace from a `?workspace_id=` query
-parameter. The current user comes from an `X-User-Id` request header, or,
-if there is no header, from `session["user_id"]` (which the page's login
-route sets). Role checks use `get_member_role()` from Unit 1. Add small
-helpers to `app/db.py` only where needed (`get_user`, `delete_task`, and a
-`workspace_id` filter on `list_tasks`), and don't change the schema.
+**Description:** (2–4 sentences: which endpoints change, how a request
+says which workspace it's for, how the app knows who is asking, and which
+files you expect to touch.)
 
-**Acceptance criteria:**
+**Acceptance criteria:** Fill in the `?` cells with the status code each
+caller should get, then add any rules the table doesn't cover (for
+example: who owns a task created without an owner? What happens if a task
+is assigned to someone outside the workspace?).
 
-- No identified user (no header, no session, or an unknown id) gets 401.
-- A user who isn't a member of the workspace gets 403, with no task data
-  in the response body.
-- Admins can list, create, edit any task, and delete (204).
-- Members can list and create, and can edit only tasks assigned to them;
-  editing someone else's task or deleting any task gets 403.
-- A task created without an `owner_id` is owned by its creator. Assigning a
-  task to someone who isn't a member of that workspace gets 400.
-- A task that belongs to a different workspace than `?workspace_id=` gets
-  404.
-- New tests in `tests/test_workspace_permissions.py` cover each rule above.
-  Update `tests/test_tasks.py` so its four tests run as an admin inside a
-  workspace; they still check the same things.
+| Request | Admin | Member | Not a member | No user |
+|---|---|---|---|---|
+| List tasks | 200 | 200 | ? | 401 |
+| Create a task | 201 | 201 | ? | ? |
+| Edit a task they own | 200 | 200 | ? | ? |
+| Edit someone else's task | 200 | ? | ? | ? |
+| Delete a task | 204 | ? | ? | ? |
 
-**Depends on:** Unit 1 (the workspace tables and `get_member_role`).
+Other rules:
 
-**Blocks:** nothing. It shares `app/routes.py` with Unit 3 and the
-`create_task`/`update_task` functions in `app/db.py` with Unit 4, so expect
-to check those by hand when merging.
+-
+-
 
-**Verify:** `python -m unittest discover -s tests -v`, then the curl steps
-in Lab 3's "Demo it" section.
+**Depends on:** (Which unit must land first, and what does this unit use
+from it?)
+
+**Blocks:** (Does anything wait on this? Which files does it share with
+other units?)
+
+**Verify:** (How will *you* check it? Hint: each table row is one curl
+command.)
 
 ## Unit 3 — Frontend workspace switcher
 
@@ -94,7 +92,7 @@ in Lab 3's "Demo it" section.
 switch workspaces, how the page knows which workspace is selected, and
 which files you expect to touch. The page also needs a way to log in: Lab
 3's demo opens `/login/<user_id>`, which should remember that user in
-`session["user_id"]`, the same key Unit 2 reads.)
+`session["user_id"]` so the API knows who is asking.)
 
 **Acceptance criteria:** (3–5 things you could check by looking at the
 page or running a test. Think about the edge cases too: a user in no

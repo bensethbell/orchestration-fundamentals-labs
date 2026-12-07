@@ -128,11 +128,11 @@ in `taskboard/my-decomposition.md`. The feature is split into 4 units: one
 foundation unit that everything else depends on (Unit 1, the schema), plus
 three independent units you'll run in parallel worktrees in Lab 3 (Unit 2,
 API and permissions; Unit 3, the frontend workspace switcher; Unit 4,
-assignment notifications). Units 1 and 2 are already written as worked
-examples. Your part:
+assignment notifications). Unit 1 is already written as a worked
+example. Unit 2 is extra credit (see the end of this lab). Your part:
 
-1. **Read Units 1 and 2.** Notice what makes them agent-ready: which files
-   they touch, acceptance criteria you can check, named dependencies, and a
+1. **Read Unit 1.** Notice what makes it agent-ready: which files it
+   touches, acceptance criteria you can check, named dependencies, and a
    verification step.
 2. **Write Units 3 and 4** in the same style: replace each hint with a
    one-paragraph description, 3-5 acceptance criteria, explicit
@@ -183,6 +183,40 @@ checklist if working solo):
 If you and your partner wrote Units 3 and 4 differently, that's fine and
 expected — discuss where and why, since there's rarely one right
 decomposition, only better- and worse-specified ones.
+
+---
+
+## Extra credit: Unit 2 — API & permission enforcement
+
+If you finish Units 3 and 4 early, write Unit 2 in
+`taskboard/my-decomposition.md`. It's the largest unit: most of the work is
+filling in its permission table, which says what the API should answer for
+each kind of caller.
+
+### Status code guide
+
+An HTTP API answers every request with a status code, a number that says
+how it went. These are the ones the table uses:
+
+| Code | Name | Use it when |
+|---|---|---|
+| 200 | OK | It worked, and the response has the result |
+| 201 | Created | It worked, and something new was created |
+| 204 | No Content | It worked, and there's nothing to send back (e.g. a delete) |
+| 400 | Bad Request | The request itself is invalid (missing or wrong data) |
+| 401 | Unauthorized | The app doesn't know who is asking (no user given) |
+| 403 | Forbidden | The app knows who is asking, and they aren't allowed to do this |
+| 404 | Not Found | The thing asked for doesn't exist |
+
+401 and 403 are easy to mix up: 401 means "who are you?", and 403 means "I
+know who you are, and the answer is no."
+
+The four kinds of caller in the table are:
+
+- **Admin:** an admin of the workspace in the request.
+- **Member:** a member (not an admin) of that workspace.
+- **Not a member:** a known user who doesn't belong to that workspace.
+- **No user:** the request doesn't say who is asking.
 
 ---
 
