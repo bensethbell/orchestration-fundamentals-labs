@@ -34,6 +34,7 @@ user_id)`.
   runs cleanly and reports the Engineering and Marketing workspaces.
 
 **Depends on:** nothing — this is the foundation.
+
 **Blocks:** Units 2, 3, and 4 — none of them can be written against real
 tables until this lands.
 
@@ -51,50 +52,41 @@ the column list should end with `workspace_id`.
 
 ## Unit 2 — API & permission enforcement
 
-**Description:** (2–4 sentences: which endpoints change, how a request
-says which workspace it's for, how the app knows who is asking, and which
-files you expect to touch.)
+*Written for you, like Unit 1. Read it, then write Units 3 and 4 yourself.*
 
-**Acceptance criteria:** Fill in the `?` cells with the status code each
-caller should get, then add any rules the table doesn't cover (for
-example: who owns a task created without an owner? What happens if a task
-is assigned to someone outside the workspace?).
+**Description:** Make every task endpoint respect workspaces and roles. In
+`app/routes.py`, every `/api/tasks` endpoint (list, create, edit, and a new
+`DELETE /api/tasks/<id>`) takes the workspace from a `?workspace_id=` query
+parameter. The current user comes from an `X-User-Id` request header, or,
+if there is no header, from `session["user_id"]` (which the page's login
+route sets). Role checks use `get_member_role()` from Unit 1. Add small
+helpers to `app/db.py` only where needed (`get_user`, `delete_task`, and a
+`workspace_id` filter on `list_tasks`), and don't change the schema.
 
-**Status codes used here** (the number an HTTP API sends back to say how
-the request went):
+**Acceptance criteria:**
 
-| Code | Name | Use it when |
-|---|---|---|
-| 200 | OK | It worked, and the response has the result |
-| 201 | Created | It worked, and something new was created |
-| 204 | No Content | It worked, and there's nothing to send back (e.g. a delete) |
-| 400 | Bad Request | The request itself is invalid (missing or wrong data) |
-| 401 | Unauthorized | The app doesn't know who is asking (no user given) |
-| 403 | Forbidden | The app knows who is asking, and they aren't allowed to do this |
-| 404 | Not Found | The thing asked for doesn't exist |
+- No identified user (no header, no session, or an unknown id) gets 401.
+- A user who isn't a member of the workspace gets 403, with no task data
+  in the response body.
+- Admins can list, create, edit any task, and delete (204).
+- Members can list and create, and can edit only tasks assigned to them;
+  editing someone else's task or deleting any task gets 403.
+- A task created without an `owner_id` is owned by its creator. Assigning a
+  task to someone who isn't a member of that workspace gets 400.
+- A task that belongs to a different workspace than `?workspace_id=` gets
+  404.
+- New tests in `tests/test_workspace_permissions.py` cover each rule above.
+  Update `tests/test_tasks.py` so its four tests run as an admin inside a
+  workspace; they still check the same things.
 
-401 and 403 are easy to mix up: 401 means "who are you?", 403 means "I know
-who you are, and the answer is no."
+**Depends on:** Unit 1 (the workspace tables and `get_member_role`).
 
-| Request | Admin | Member | Not a member | No user |
-|---|---|---|---|---|
-| List tasks | 200 | 200 | ? | 401 |
-| Create a task | 201 | 201 | ? | ? |
-| Edit a task they own | 200 | 200 | ? | ? |
-| Edit someone else's task | 200 | ? | ? | ? |
-| Delete a task | 204 | ? | ? | ? |
+**Blocks:** nothing. It shares `app/routes.py` with Unit 3 and the
+`create_task`/`update_task` functions in `app/db.py` with Unit 4, so expect
+to check those by hand when merging.
 
-Other rules:
--
--
-
-**Depends on:** (Which unit must land first, and what does this unit use
-from it?)
-**Blocks:** (Does anything wait on this? Which files does it share with
-other units?)
-
-**Verify:** (How will *you* check it? Hint: each table row is one curl
-command.)
+**Verify:** `python -m unittest discover -s tests -v`, then the curl steps
+in Lab 3's "Demo it" section.
 
 ## Unit 3 — Frontend workspace switcher
 
@@ -106,12 +98,14 @@ which files you expect to touch.)
 page or running a test. Think about the edge cases too: a user in no
 workspace, a user who isn't logged in, a workspace in the URL that isn't
 theirs.)
+
 -
 -
 -
 
 **Depends on:** (Which unit must land first, and what does this unit use
 from it?)
+
 **Blocks:** (Does anything wait on this? Which files does it share with
 other units?)
 
@@ -127,12 +121,14 @@ expect to touch.)
 **Acceptance criteria:** (3–5 things a test could check. Cover when it
 *should* notify and when it *shouldn't*: no owner, the same owner again,
 an edit that doesn't change the owner.)
+
 -
 -
 -
 
 **Depends on:** (Which unit must land first, and what does this unit use
 from it?)
+
 **Blocks:** (Does anything wait on this? Which files does it share with
 other units?)
 
