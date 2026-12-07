@@ -1,7 +1,7 @@
 # Lab 1: Decomposing a Feature Into Agent-Ready Units of Work
 
 **Module:** Decomposing Complex Features for Multi-Agent Execution
-**Time:** 35 minutes
+**Time:** 45 minutes
 **Codebase:** `taskboard/` (see `README.md` and `FEATURE_REQUEST.md` in the repo)
 **Goal:** Turn the Workspaces & Roles feature request into a set of units of
 work that (a) an agent could execute mostly unsupervised, and (b) you could
@@ -37,22 +37,23 @@ workspace tables exist, running it again adds the Engineering (id 1) and
 Marketing (id 2) workspaces, makes Ada an admin of Engineering and a member
 of Marketing, makes Priya a member of Engineering, and leaves Grace out of
 every workspace. Lab 3's demo depends on exactly this data, so treat the
-script as a fixed part of the codebase:
+script as a fixed part of the codebase. The schema unit (Unit 1, already
+written for you) is built around it, which is why it:
 
-- **Use its table and column names in your schema unit:**
+- **uses the script's table and column names:**
   `workspace (id, name)` and `workspace_member (workspace_id, user_id, role)`,
-  with `role` either `'admin'` or `'member'`. These are the same names as the
-  worked example below.
-- **Give your schema unit an acceptance criterion for it:** against the
-  `taskboard.db` you already have (don't delete it), `python seed_demo.py`
-  runs without errors and reports both workspaces.
-- **Your schema unit has to work with that existing database.** Running
-  `seed_demo.py` just now created `taskboard.db` with the original `task`
-  table, and `CREATE TABLE IF NOT EXISTS` never changes a table that already
-  exists. Any new `task` column has to be added to the existing database
-  too, or it will be missing when Lab 3's demo needs it.
-- **No unit should modify `seed_demo.py`.** If a unit seems to need different
-  demo data, write that down as an open question instead.
+  with `role` either `'admin'` or `'member'`.
+- **has an acceptance criterion for it:** against the `taskboard.db` you
+  already have (don't delete it), `python seed_demo.py` runs without errors
+  and reports both workspaces.
+- **works with that existing database.** Running `seed_demo.py` just now
+  created `taskboard.db` with the original `task` table, and
+  `CREATE TABLE IF NOT EXISTS` never changes a table that already exists, so
+  the new `task` column has to be added to the existing database too, or it
+  will be missing when Lab 3's demo needs it.
+
+No unit should modify `seed_demo.py`. If one of yours seems to need
+different demo data, write that down as an open question instead.
 
 ---
 
@@ -120,35 +121,33 @@ and you can verify it in under two minutes by running the test file.
 
 ---
 
-## 2. Decompose the feature yourself (20 min)
+## 2. Decompose the feature yourself (30 min)
 
-Working alone or in pairs, produce a written decomposition of
-`FEATURE_REQUEST.md` in the style of the "good" example above. At minimum,
-identify:
+Working alone or in pairs, finish the decomposition of `FEATURE_REQUEST.md`
+in `taskboard/my-decomposition.md`. The feature is split into 4 units: one
+foundation unit that everything else depends on (Unit 1, the schema), plus
+three independent units you'll run in parallel worktrees in Lab 3 (Unit 2,
+API and permissions; Unit 3, the frontend workspace switcher; Unit 4,
+assignment notifications). Units 1 and 2 are already written as worked
+examples. Your part:
 
-1. **The units of work.** Aim for 4: one foundation unit that everything
-   else depends on, plus three independent units you'll run in parallel
-   worktrees in Lab 3. As a hint (not an answer key — you should reason to
-   this yourself first): the feature has a schema piece, an
-   API/permissions-enforcement piece, a frontend workspace-switcher piece,
-   and a notification piece. If one of those feels too big, break it into
-   steps inside that unit rather than adding more units.
-2. **For each unit:** a one-paragraph description, 3-5 acceptance criteria,
-   explicit dependencies (what must be done first), and how you'd verify it.
-3. **A dependency graph or ordered list** showing what can run in parallel
-   and what can't. You should be able to say out loud: "these three units
-   have no file overlap and no dependency on each other, so they could run
-   as separate agent sessions at the same time."
-4. **At least two open questions** the feature request left ambiguous (for
+1. **Read Units 1 and 2.** Notice what makes them agent-ready: which files
+   they touch, acceptance criteria you can check, named dependencies, and a
+   verification step.
+2. **Write Units 3 and 4** in the same style: replace each hint with a
+   one-paragraph description, 3-5 acceptance criteria, explicit
+   dependencies (what must be done first), and how you'd verify it.
+3. **Write a dependency graph or ordered list** showing what can run in parallel
+   and what can't. You should be able to say out loud: "Units 2, 3 and 4
+   don't depend on each other, so they could run as separate agent sessions
+   at the same time."
+4. **Name at least two open questions** the feature request left ambiguous (for
    example: what happens to a task when its owner is removed from the
    workspace? Can a user with zero workspaces still use the app?). Write
    down how you'd resolve each one — don't just flag it and move on.
 
-Write it in `taskboard/my-decomposition.md` (it's not graded). Units 1 and 2
-are already filled in there as worked examples. Units 3 and 4 have the same
-headings with a hint under each one: replace each hint with your own
-answer. You'll paste these specs into Claude Code in Lab 3, so keep the
-file.
+Add items 3 and 4 at the bottom of the same file. It's not graded, but
+you'll paste these specs into Claude Code in Lab 3, so keep it.
 
 ### If you get stuck
 
@@ -158,7 +157,7 @@ file.
   the room for an hour, would they come back with something I could
   actually review, or would they come back with questions?" If the latter,
   the unit is underspecified.
-- If you're genuinely stuck past the 20-minute mark, the facilitator has a
+- If you're genuinely stuck past the 30-minute mark, the facilitator has a
   reference decomposition available — ask for a hint rather than a full
   answer if you want to keep working it out yourself.
 
@@ -169,20 +168,19 @@ file.
 Trade decompositions with a neighbor (or review your own against this
 checklist if working solo):
 
-- [ ] Could a stranger execute unit 1 without asking you a clarifying
-      question? If not, what's missing?
-- [ ] Does every unit have acceptance criteria you could check without
+- [ ] Could a stranger execute Units 3 and 4 without asking you a
+      clarifying question? If not, what's missing?
+- [ ] Do Units 3 and 4 have acceptance criteria you could check without
       reading the full diff?
 - [ ] Is the dependency chain explicit — could you say confidently which
       units block which?
 - [ ] Have you named at least two ambiguities the feature request left open,
       with your own resolution for each?
-- [ ] Does your schema unit use the table and column names `seed_demo.py`
-      expects, with an acceptance criterion that the script runs cleanly?
-- [ ] Are there at least two or three units with no file overlap and no
-      dependency on each other? (You'll need this for Lab 3.)
+- [ ] Do Units 2, 3 and 4 really have no dependency on each other? Where
+      do they share a file, and how will you handle that when merging in
+      Lab 3?
 
-If you and your partner decomposed the feature differently, that's fine and
+If you and your partner wrote Units 3 and 4 differently, that's fine and
 expected — discuss where and why, since there's rarely one right
 decomposition, only better- and worse-specified ones.
 
