@@ -92,7 +92,9 @@ in Lab 3's "Demo it" section.
 
 **Description:** (2–4 sentences: what the user sees on the page, how they
 switch workspaces, how the page knows which workspace is selected, and
-which files you expect to touch.)
+which files you expect to touch. The page also needs a way to log in: Lab
+3's demo opens `/login/<user_id>`, which should remember that user in
+`session["user_id"]`, the same key Unit 2 reads.)
 
 **Acceptance criteria:** (3–5 things you could check by looking at the
 page or running a test. Think about the edge cases too: a user in no
