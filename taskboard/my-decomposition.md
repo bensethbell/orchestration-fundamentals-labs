@@ -60,6 +60,22 @@ caller should get, then add any rules the table doesn't cover (for
 example: who owns a task created without an owner? What happens if a task
 is assigned to someone outside the workspace?).
 
+**Status codes used here** (the number an HTTP API sends back to say how
+the request went):
+
+| Code | Name | Use it when |
+|---|---|---|
+| 200 | OK | It worked, and the response has the result |
+| 201 | Created | It worked, and something new was created |
+| 204 | No Content | It worked, and there's nothing to send back (e.g. a delete) |
+| 400 | Bad Request | The request itself is invalid (missing or wrong data) |
+| 401 | Unauthorized | The app doesn't know who is asking (no user given) |
+| 403 | Forbidden | The app knows who is asking, and they aren't allowed to do this |
+| 404 | Not Found | The thing asked for doesn't exist |
+
+401 and 403 are easy to mix up: 401 means "who are you?", 403 means "I know
+who you are, and the answer is no."
+
 | Request | Admin | Member | Not a member | No user |
 |---|---|---|---|---|
 | List tasks | 200 | 200 | ? | 401 |
