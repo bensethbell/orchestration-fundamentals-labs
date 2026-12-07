@@ -183,6 +183,47 @@ you follow-up questions mid-task. Example for Unit A:
 > Do not modify the schema. Add tests in tests/test_workspace_permissions.py.
 ```
 
+**Didn't write Unit 2 in Lab 1?** It was extra credit, so use this spec for
+Unit A instead. Paste it in place of `[paste your spec]` above.
+
+<details>
+<summary>Unit 2 spec: API & permission enforcement</summary>
+
+```
+Make every task endpoint respect workspaces and roles.
+
+In app/routes.py, every /api/tasks endpoint (list, create, edit, and a new
+DELETE /api/tasks/<id>) takes the workspace from a ?workspace_id= query
+parameter. The current user comes from an X-User-Id request header, or, if
+there is no header, from session["user_id"] (which the page's login route
+sets). Role checks use get_member_role() from Unit 1. Add small helpers to
+app/db.py only where needed (get_user, delete_task, and a workspace_id
+filter on list_tasks), and don't change the schema.
+
+Acceptance criteria:
+- No identified user (no header, no session, or an unknown id) gets 401.
+- A user who isn't a member of the workspace gets 403, with no task data in
+  the response body.
+- Admins can list, create, edit any task, and delete (204).
+- Members can list and create, and can edit only tasks assigned to them;
+  editing someone else's task or deleting any task gets 403.
+- A task created without an owner_id is owned by its creator. Assigning a
+  task to someone who isn't a member of that workspace gets 400.
+- A task that belongs to a different workspace than ?workspace_id= gets 404.
+- New tests in tests/test_workspace_permissions.py cover each rule above.
+  Update tests/test_tasks.py so its four tests run as an admin inside a
+  workspace; they still check the same things.
+
+Depends on: Unit 1 (the workspace tables and get_member_role).
+Blocks: nothing. It shares app/routes.py with Unit 3 and the
+create_task/update_task functions in app/db.py with Unit 4.
+
+Verify: python -m unittest discover -s tests -v, then the curl steps in
+Lab 3's "Demo it" section.
+```
+
+</details>
+
 If you're using custom subagents rather than three top-level sessions,
 apply least-privilege tool scoping per agent — a research/investigation
 agent shouldn't have `Write`/`Edit` at all, and each implementation agent
