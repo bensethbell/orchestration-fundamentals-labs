@@ -79,13 +79,17 @@ repo root, not from `taskboard/`.
 ## 1. Turn on agent teams (5 min)
 
 The branch already has `.claude/settings.json` at the repo root; read it
-before you start. It turns agent teams on for this project only, and
+before you start. It turns agent teams on for this project only, turns on
+the shared task list the lead and teammates use (`CLAUDE_CODE_ENABLE_TODO_TOOLS`), and
 pre-approves the commands every teammate will run. Teammates' permission prompts all appear in the lead's terminal,
 so without this you'll be approving prompts for three agents at once:
 
 ```json
 {
-  "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" },
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+  },
   "permissions": {
     "allow": [
       "Edit",
